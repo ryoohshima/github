@@ -1,7 +1,7 @@
 # github-template
 
 新規 GitHub リポジトリ作成時に共通利用する設定一式の Template Repository。
-`.github/` 配下の community health files に加え、リポジトリ全体の足場（`.gitignore` / `.editorconfig` / `biome.jsonc` 等）も含む。
+`.github/` 配下の community health files に加え、リポジトリ全体の足場（`.gitignore` / `.editorconfig` / Oxc 設定等）も含む。
 
 ## 使い方
 
@@ -19,29 +19,30 @@ gh repo create <new-repo-name> --template Ryo-Ohshima/github-template --private
 
 ### `.github/` 配下（GitHub 連携）
 
-| パス | 用途 |
-|---|---|
-| `.github/PULL_REQUEST_TEMPLATE.md` | PR テンプレート（What / Why / Refs + コミット規約プレフィックス選択） |
-| `.github/ISSUE_TEMPLATE/bug_report.md` | バグ報告テンプレート（日本語） |
-| `.github/ISSUE_TEMPLATE/feature_request.md` | 機能要望テンプレート（日本語） |
-| `.github/ISSUE_TEMPLATE/config.yml` | blank issue を無効化しテンプレ選択を強制 |
-| `.github/CODEOWNERS` | PR レビュー自動割り当て（初期値 `@Ryo-Ohshima`） |
-| `.github/release.yml` | リリースノート自動カテゴリ分類（コミット規約整合） |
-| `.github/dependabot.yml` | npm + github-actions 週次自動更新 |
-| `.github/workflows/stale.yml` | 30 日無活動 PR を自動クローズ（Issue は対象外） |
-| `.github/workflows/ci.yml.example` | Node.js 用 CI 雛形（lint / typecheck / test / build。リネーム+調整して使用） |
+| パス                                                  | 用途                                                                                                |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `.github/PULL_REQUEST_TEMPLATE.md`                    | PR テンプレート（What / Why / Refs + コミット規約プレフィックス選択）                               |
+| `.github/ISSUE_TEMPLATE/bug_report.md`                | バグ報告テンプレート（日本語）                                                                      |
+| `.github/ISSUE_TEMPLATE/feature_request.md`           | 機能要望テンプレート（日本語）                                                                      |
+| `.github/ISSUE_TEMPLATE/config.yml`                   | blank issue を無効化しテンプレ選択を強制                                                            |
+| `.github/CODEOWNERS`                                  | PR レビュー自動割り当て（初期値 `@Ryo-Ohshima`）                                                    |
+| `.github/release.yml`                                 | リリースノート自動カテゴリ分類（コミット規約整合）                                                  |
+| `.github/dependabot.yml`                              | npm + github-actions 週次自動更新                                                                   |
+| `.github/workflows/stale.yml`                         | 30 日無活動 PR を自動クローズ（Issue は対象外）                                                     |
+| `.github/workflows/ci.yml.example`                    | Node.js 用 CI 雛形（lint / typecheck / test / build。リネーム+調整して使用）                        |
 | `.github/workflows/dependabot-auto-merge.yml.example` | 必須 CI 通過済みの Dependabot PR（manifest / lockfile / workflow のみ）を自動 squash マージする雛形 |
-| `.github/workflows/codex-review.yml.example` | PR 作成・更新時に Codex が読み取り専用で差分をレビューしコメント（Draft / Dependabot PR は対象外） |
+| `.github/workflows/codex-review.yml.example`          | PR 作成・更新時に Codex が読み取り専用で差分をレビューしコメント（Draft / Dependabot PR は対象外）  |
 
 ### ルート直下（リポジトリ全体の足場）
 
-| パス | 用途 |
-|---|---|
-| `.gitignore` | macOS / IDE / .env / node_modules / dist / ログ等を網羅した汎用版 |
-| `.editorconfig` | エディタ間のインデント・改行・文字コード統一 |
-| `.gitattributes` | 改行コード LF 正規化、バイナリ判定 |
-| `biome.jsonc` | Biome（linter + formatter）設定雛形。JS/TS 以外のスタックなら削除 |
-| `tasks/` | AI エージェント作業記録用ディレクトリ（todo.md / lessons.md 配置先） |
+| パス             | 用途                                                                                   |
+| ---------------- | -------------------------------------------------------------------------------------- |
+| `.gitignore`     | macOS / IDE / .env / node_modules / dist / ログ等を網羅した汎用版                      |
+| `.editorconfig`  | エディタ間のインデント・改行・文字コード統一                                           |
+| `.gitattributes` | 改行コード LF 正規化、バイナリ判定                                                     |
+| `.oxlintrc.json` | Oxlint（linter）設定雛形。correctness ルールをエラーとして検査                         |
+| `.oxfmtrc.json`  | Oxfmt（formatter）設定雛形。import 整列を有効化。インデント等は `.editorconfig` に従う |
+| `tasks/`         | AI エージェント作業記録用ディレクトリ（todo.md / lessons.md 配置先）                   |
 
 ## 新リポ生成後にやること
 
@@ -52,7 +53,22 @@ gh repo create <new-repo-name> --template Ryo-Ohshima/github-template --private
 - [ ] **`dependabot.yml`** で該当しないエコシステムのブロックを削除（例: TS リポなら github-actions のみ残す）
 - [ ] **`release.yml`** のラベルが PR ラベル運用と整合しているか確認
 - [ ] **`.gitignore`** にスタック固有のパターン（`*.env.production`, ビルド成果物名など）を追記
-- [ ] **`biome.jsonc`** を使う場合は `pnpm add -D @biomejs/biome` する（CI は `biome ci .` を直接実行。ローカル用に package.json へ `"lint": "biome check ."` を定義してもよい）。JS/TS 以外のスタックなら削除
+- [ ] **Oxc 設定**を使う場合は `pnpm add -D oxlint oxfmt` する。JS/TS 以外のスタックなら `.oxlintrc.json` / `.oxfmtrc.json` を削除し、CI の該当ステップも変更
+
+Oxc を使う場合の `package.json` の scripts 例（CI は `oxlint` / `oxfmt --check` を直接実行）:
+
+```json
+{
+  "scripts": {
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check ."
+  }
+}
+```
+
+設定の詳細は [Oxlint](https://oxc.rs/docs/guide/usage/linter/config) / [Oxfmt](https://oxc.rs/docs/guide/usage/formatter/config) を参照。
 
 ## 設計方針
 
