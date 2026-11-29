@@ -34,8 +34,9 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Biome 採用時は biome ci（無改変で整形・lint・import 順を一括検査）。未採用なら pnpm lint に置換
-      - run: pnpm exec biome ci .
+      # Oxlint / Oxfmt で lint・整形・import 順を検査（ファイルは変更しない）
+      - run: pnpm exec oxlint .
+      - run: pnpm exec oxfmt --check .
 
   typecheck:
     runs-on: ubuntu-latest
